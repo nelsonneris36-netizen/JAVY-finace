@@ -1,0 +1,809 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAVY Finance</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0d0d0d;
+    color: #fff;
+    padding-bottom: 90px;
+}
+
+header {
+    padding: 22px 18px;
+    background: #151515;
+    border-bottom: 1px solid #292929;
+}
+
+header h1 {
+    color: #ffd400;
+    font-size: 25px;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.container {
+    padding: 16px;
+    max-width: 700px;
+    margin: auto;
+}
+
+.card {
+    background: #171717;
+    border: 1px solid #292929;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+
+.balance {
+    text-align: center;
+}
+
+.balance small {
+    color: #aaa;
+}
+
+.balance h2 {
+    font-size: 35px;
+    margin: 8px 0;
+    color: #fff;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.stat {
+    background: #202020;
+    padding: 14px;
+    border-radius: 12px;
+}
+
+.stat span {
+    display: block;
+    color: #aaa;
+    font-size: 13px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 18px;
+}
+
+.green {
+    color: #31d158;
+}
+
+.red {
+    color: #ff4d4d;
+}
+
+.yellow {
+    color: #ffd400;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary {
+    width: 100%;
+    background: #ffd400;
+    color: #111;
+    margin-top: 10px;
+}
+
+.secondary {
+    background: #292929;
+    color: white;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    border: 1px solid #333;
+    background: #222;
+    color: white;
+    outline: none;
+}
+
+label {
+    color: #bbb;
+    font-size: 13px;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.tabs button {
+    background: #242424;
+    color: white;
+}
+
+.tabs button.active {
+    background: #ffd400;
+    color: #111;
+}
+
+.progress {
+    width: 100%;
+    height: 10px;
+    background: #292929;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress div {
+    height: 100%;
+    background: #ffd400;
+    width: 0%;
+}
+
+.history-item {
+    background: #202020;
+    padding: 13px;
+    border-radius: 12px;
+    margin-top: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.history-info {
+    flex: 1;
+}
+
+.history-info strong {
+    display: block;
+}
+
+.history-info small {
+    color: #999;
+}
+
+.delete {
+    background: #3a1818;
+    color: #ff6666;
+    padding: 9px;
+}
+
+.empty {
+    color: #777;
+    text-align: center;
+    padding: 20px;
+}
+
+.bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #151515;
+    border-top: 1px solid #292929;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    z-index: 10;
+}
+
+.bottom button {
+    background: transparent;
+    color: #aaa;
+}
+
+.bottom button.active {
+    color: #ffd400;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.alert {
+    background: #2b2410;
+    border: 1px solid #5d4c0c;
+    color: #ffe37a;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JAVY Finance</h1>
+    <p>Seu dinheiro sob controle.</p>
+</header>
+
+<div class="container">
+
+<!-- INÍCIO -->
+<section id="inicio" class="section active">
+
+    <div class="card balance">
+        <small>Saldo atual</small>
+        <h2 id="saldo">R$ 0,00</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <span>Entradas</span>
+                <strong class="green" id="entradas">R$ 0,00</strong>
+            </div>
+
+            <div class="stat">
+                <span>Gastos</span>
+                <strong class="red" id="gastos">R$ 0,00</strong>
+            </div>
+        </div>
+    </div>
+
+    <div id="alerta" class="alert" style="display:none;"></div>
+
+    <div class="card">
+        <h3>🚗 Reserva do carro</h3>
+        <p style="color:#aaa;margin-top:6px;">
+            Dinheiro separado para manutenção e imprevistos.
+        </p>
+
+        <h2 class="yellow" style="margin-top:12px;" id="reservaCarro">
+            R$ 0,00
+        </h2>
+
+        <div class="progress">
+            <div id="barraCarro"></div>
+        </div>
+
+        <p style="color:#888;margin-top:8px;font-size:13px;">
+            Meta: <span id="metaCarroTexto">R$ 2.000,00</span>
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>🎯 Reserva financeira</h3>
+
+        <h2 class="yellow" style="margin-top:10px;" id="reservaGeral">
+            R$ 0,00
+        </h2>
+
+        <div class="progress">
+            <div id="barraGeral"></div>
+        </div>
+
+        <p style="color:#888;margin-top:8px;font-size:13px;">
+            Meta: <span id="metaGeralTexto">R$ 5.000,00</span>
+        </p>
+    </div>
+
+</section>
+
+
+<!-- LANÇAR -->
+<section id="lancar" class="section">
+
+    <div class="card">
+
+        <div class="tabs">
+            <button id="btnGanho" class="active" onclick="tipoLancamento('ganho')">
+                💰 Ganho
+            </button>
+
+            <button id="btnGasto" onclick="tipoLancamento('gasto')">
+                💸 Gasto
+            </button>
+        </div>
+
+        <label>Valor</label>
+        <input id="valor" type="number" step="0.01" placeholder="Ex: 200">
+
+        <label>Descrição</label>
+        <input id="descricao" type="text" placeholder="Ex: Trabalho de hoje">
+
+        <label>Categoria</label>
+
+        <select id="categoria">
+            <option value="Trabalho">Trabalho</option>
+            <option value="Carro">🚗 Carro</option>
+            <option value="Combustível">⛽ Combustível</option>
+            <option value="Casa">🏠 Casa</option>
+            <option value="Alimentação">🍽️ Alimentação</option>
+            <option value="Dívidas">💳 Dívidas</option>
+            <option value="Lazer">🎮 Lazer</option>
+            <option value="Compras">🛒 Compras</option>
+            <option value="Reserva">💰 Reserva</option>
+            <option value="Outros">Outros</option>
+        </select>
+
+        <label>Data</label>
+        <input id="data" type="date">
+
+        <button class="primary" onclick="adicionarLancamento()">
+            + Adicionar lançamento
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- HISTÓRICO -->
+<section id="historico" class="section">
+
+    <div class="card">
+        <h3>📋 Histórico</h3>
+
+        <div id="listaHistorico">
+            <div class="empty">
+                Nenhum lançamento ainda.
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- CONFIGURAÇÕES -->
+<section id="config" class="section">
+
+    <div class="card">
+
+        <h3>⚙️ Configurações</h3>
+
+        <br>
+
+        <label>Meta da reserva do carro</label>
+        <input id="metaCarro" type="number" placeholder="2000">
+
+        <label>Meta da reserva geral</label>
+        <input id="metaGeral" type="number" placeholder="5000">
+
+        <button class="primary" onclick="salvarMetas()">
+            Salvar metas
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h3>🗑️ Dados</h3>
+
+        <p style="color:#aaa;margin-top:8px;">
+            Apaga todos os lançamentos salvos no aparelho.
+        </p>
+
+        <button class="primary"
+        style="background:#d33;color:white;"
+        onclick="apagarTudo()">
+            Apagar todos os dados
+        </button>
+
+    </div>
+
+</section>
+
+</div>
+
+
+<!-- MENU -->
+<div class="bottom">
+
+    <button class="active" onclick="abrir('inicio', this)">
+        🏠<br>Início
+    </button>
+
+    <button onclick="abrir('lancar', this)">
+        ➕<br>Lançar
+    </button>
+
+    <button onclick="abrir('historico', this)">
+        📋<br>Histórico
+    </button>
+
+    <button onclick="abrir('config', this)">
+        ⚙️<br>Config
+    </button>
+
+</div>
+
+
+<script>
+
+let lancamentos =
+JSON.parse(localStorage.getItem("javy_finance_lancamentos")) || [];
+
+let metas =
+JSON.parse(localStorage.getItem("javy_finance_metas")) || {
+    carro: 2000,
+    geral: 5000
+};
+
+let tipo = "ganho";
+
+
+function moeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style:"currency",
+        currency:"BRL"
+    });
+}
+
+
+function abrir(secao, botao) {
+
+    document.querySelectorAll(".section")
+    .forEach(s => s.classList.remove("active"));
+
+    document.getElementById(secao)
+    .classList.add("active");
+
+    document.querySelectorAll(".bottom button")
+    .forEach(b => b.classList.remove("active"));
+
+    botao.classList.add("active");
+
+    atualizar();
+}
+
+
+function tipoLancamento(t) {
+
+    tipo = t;
+
+    document.getElementById("btnGanho")
+    .classList.toggle("active", t === "ganho");
+
+    document.getElementById("btnGasto")
+    .classList.toggle("active", t === "gasto");
+}
+
+
+function adicionarLancamento() {
+
+    let valor =
+    parseFloat(document.getElementById("valor").value);
+
+    let descricao =
+    document.getElementById("descricao").value.trim();
+
+    let categoria =
+    document.getElementById("categoria").value;
+
+    let data =
+    document.getElementById("data").value;
+
+    if (!valor || valor <= 0) {
+        alert("Digite um valor válido.");
+        return;
+    }
+
+    if (!descricao) {
+        alert("Digite uma descrição.");
+        return;
+    }
+
+    if (!data) {
+        let agora = new Date();
+
+        data =
+        agora.toISOString().split("T")[0];
+    }
+
+    lancamentos.push({
+        id: Date.now(),
+        tipo: tipo,
+        valor: valor,
+        descricao: descricao,
+        categoria: categoria,
+        data: data
+    });
+
+    salvar();
+
+    document.getElementById("valor").value = "";
+    document.getElementById("descricao").value = "";
+
+    alert("Lançamento adicionado!");
+
+    atualizar();
+}
+
+
+function salvar() {
+
+    localStorage.setItem(
+        "javy_finance_lancamentos",
+        JSON.stringify(lancamentos)
+    );
+
+    localStorage.setItem(
+        "javy_finance_metas",
+        JSON.stringify(metas)
+    );
+}
+
+
+function excluir(id) {
+
+    if (!confirm("Excluir este lançamento?")) {
+        return;
+    }
+
+    lancamentos =
+    lancamentos.filter(l => l.id !== id);
+
+    salvar();
+
+    atualizar();
+}
+
+
+function calcular() {
+
+    let entradas = 0;
+    let gastos = 0;
+    let reservaCarro = 0;
+    let reservaGeral = 0;
+
+    lancamentos.forEach(l => {
+
+        if (l.tipo === "ganho") {
+
+            entradas += l.valor;
+
+        } else {
+
+            gastos += l.valor;
+
+            if (l.categoria === "Carro") {
+                reservaCarro += 0;
+            }
+
+            if (l.categoria === "Reserva") {
+                reservaGeral += l.valor;
+            }
+        }
+    });
+
+    return {
+        entradas,
+        gastos,
+        saldo: entradas - gastos,
+        reservaCarro,
+        reservaGeral
+    };
+}
+
+
+function atualizar() {
+
+    let dados = calcular();
+
+    document.getElementById("saldo")
+    .innerText = moeda(dados.saldo);
+
+    document.getElementById("entradas")
+    .innerText = moeda(dados.entradas);
+
+    document.getElementById("gastos")
+    .innerText = moeda(dados.gastos);
+
+    document.getElementById("reservaCarro")
+    .innerText = moeda(dados.reservaCarro);
+
+    document.getElementById("reservaGeral")
+    .innerText = moeda(dados.reservaGeral);
+
+    document.getElementById("metaCarroTexto")
+    .innerText = moeda(metas.carro);
+
+    document.getElementById("metaGeralTexto")
+    .innerText = moeda(metas.geral);
+
+    let pc =
+    Math.min(
+        (dados.reservaCarro / metas.carro) * 100,
+        100
+    );
+
+    let pg =
+    Math.min(
+        (dados.reservaGeral / metas.geral) * 100,
+        100
+    );
+
+    document.getElementById("barraCarro")
+    .style.width = pc + "%";
+
+    document.getElementById("barraGeral")
+    .style.width = pg + "%";
+
+    atualizarHistorico();
+
+    let alerta =
+    document.getElementById("alerta");
+
+    if (dados.saldo < 0) {
+
+        alerta.style.display = "block";
+
+        alerta.innerText =
+        "⚠️ Atenção: seus gastos estão maiores que seus ganhos.";
+
+    } else {
+
+        alerta.style.display = "none";
+    }
+}
+
+
+function atualizarHistorico() {
+
+    let lista =
+    document.getElementById("listaHistorico");
+
+    if (lancamentos.length === 0) {
+
+        lista.innerHTML =
+        '<div class="empty">Nenhum lançamento ainda.</div>';
+
+        return;
+    }
+
+    let ordenados =
+    [...lancamentos].sort(
+        (a,b) =>
+        new Date(b.data) - new Date(a.data)
+    );
+
+    lista.innerHTML = "";
+
+    ordenados.forEach(l => {
+
+        let item =
+        document.createElement("div");
+
+        item.className = "history-item";
+
+        let sinal =
+        l.tipo === "ganho" ? "+" : "-";
+
+        let classe =
+        l.tipo === "ganho"
+        ? "green"
+        : "red";
+
+        item.innerHTML = `
+
+            <div class="history-info">
+
+                <strong>
+                    ${l.descricao}
+                </strong>
+
+                <small>
+                    ${l.categoria} • ${formatarData(l.data)}
+                </small>
+
+            </div>
+
+            <strong class="${classe}">
+                ${sinal}${moeda(l.valor)}
+            </strong>
+
+            <button
+                class="delete"
+                onclick="excluir(${l.id})">
+                🗑️
+            </button>
+        `;
+
+        lista.appendChild(item);
+    });
+}
+
+
+function formatarData(data) {
+
+    let partes = data.split("-");
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+
+function salvarMetas() {
+
+    let carro =
+    parseFloat(document.getElementById("metaCarro").value);
+
+    let geral =
+    parseFloat(document.getElementById("metaGeral").value);
+
+    if (carro > 0) {
+        metas.carro = carro;
+    }
+
+    if (geral > 0) {
+        metas.geral = geral;
+    }
+
+    salvar();
+
+    alert("Metas salvas!");
+
+    atualizar();
+}
+
+
+function apagarTudo() {
+
+    if (!confirm(
+        "Tem certeza que deseja apagar TODOS os dados?"
+    )) {
+        return;
+    }
+
+    lancamentos = [];
+
+    salvar();
+
+    atualizar();
+
+    alert("Todos os dados foram apagados.");
+}
+
+
+/* Data inicial */
+
+document.getElementById("data").value =
+new Date().toISOString().split("T")[0];
+
+
+/* Inicialização */
+
+atualizar();
+
+</script>
+
+</body>
+</html>
+```
